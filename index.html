@@ -719,6 +719,16 @@ details.tdl>summary{cursor:pointer;font:700 18px var(--fd);list-style:none;paddi
 :root[data-theme="black"] .cb-see{--hk:var(--accent-ink)}
 .stayrow{grid-template-columns:minmax(0,1fr);min-width:0}
 .pk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0 0 10px}.pk dt{font:600 11px var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding-top:3px}.pk dd{margin:0;font-weight:600}.pk dd .hint{font-weight:400}
+
+/* experiences */
+.xl{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.xr a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;border:1.5px solid var(--edge);border-radius:10px;padding:10px 12px;color:var(--ink);text-decoration:none;background:var(--bg)}
+.xr a:hover{background:var(--panel-2)}
+.xn{font-size:12px;color:var(--ink-2);padding-top:2px}
+.xm{display:grid;gap:3px;min-width:0}.xt{font-weight:600;overflow-wrap:anywhere}.xs2{font-size:12px;color:var(--ink-2)}
+.xb{justify-self:start;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;border:1.5px solid var(--edge);border-radius:999px;padding:1px 8px;color:var(--ink)}
+.xg{color:var(--ink-2);padding-top:2px}
+.xe{padding:4px 0}.cb>header .mono{white-space:nowrap}
 </style>
 <script>(function(){var d=document.documentElement,ok=0,done=function(){if(ok)return;ok=1;d.classList.add('fok')};setTimeout(done,2500);
 addEventListener('load',function(){if(!document.fonts||!document.fonts.load){done();return}
@@ -2142,6 +2152,48 @@ function edDetail(e){
  <div class="edwrap"><div class="edintro"><p>${esc(e.blurb)}</p><p class="hint">By ${esc(e.author)}. <a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">Read the original ↗</a> Hours and opening days not checked.</p>
  <label class="edday">Add to <select id="edday" aria-label="Day to add to">${opts}</select></label></div>${gs}</div>`;
 }
+/* ===== Experiences (Places → Experiences). Snapshot of public listing pages, 23 Nov 2026. Ratings/prices change; availability for 8–22 Dec NOT verified. ===== */
+const EXP_SNAP='23 Nov 2026';
+const EXP_STOPS=[['val','Valladolid'],['mer','Mérida'],['hol','Holbox'],['bac','Bacalar'],['pm','Puerto Morelos']];
+const EXP_AB={val:'valladolid-mexico',mer:'merida-mexico',hol:'holbox-mexico',bac:'bacalar-mexico',pm:'puerto-morelos-mexico'};
+const EXP_BK={val:['valladolid',-1707433],mer:['merida',-1683102],hol:['isla-holbox-mx',900048082],bac:['bacalar',-1652041]};
+/* ab: [title, rating/5, reviews, experience id, flag] · bk: [title, rating, reviews, scale(5|10), from USD, product id, flag] · flag 's' = out of season in December */
+const EXP={
+ val:{
+  ab:[['Make your own Mexican sauces with a molcajete',5,81,6547058],['Ancestral Art: Create Your Own Magical Alebrije',4.99,72,1028920],['Explore Chichen Itza, cenote with lunch and Izamal',4.94,50,560290],['Explore Mayan bees',4.92,740,286425],['Take a road trip visiting cenotes in a classic van',5,11,6806507]],
+  bk:[['Maya Underworld (Cenote-Museum)',4.9,27,5,54,'PREVXb8YPZkW'],['Chichén Itzá Tour with an Expert Guide',4.9,24,5,68,'PRHFmJbv4psr'],['Shared Transport to Chichen Itza & Two Cenotes',4.9,24,5,56,'PRMAoI7mPnG3'],['Mayan Bees Tour with Lunch and Honey Tasting',4.8,42,5,19,'PRH3p2sNVTmS'],['Rio Lagartos + Coloradas + Ek Balam + Cenote',4.7,17,5,89,'PROD1e7OhuUt']]},
+ mer:{
+  ab:[['Taste unique honey and meet the stingless bees',4.98,430,649943],['Magic Cenotes',4.97,2432,280165],['Uxmal adventure, 2 Secret cenotes & Mayan food',4.97,984,4750814],['Explore Uxmal',4.95,426,1180799],['Celestún Wildlife Refuge and Biosphere Reserve',4.94,149,5350736]],
+  bk:[['Chichen Itza Full Day Tour',4.9,150,5,54,'PRU6FSEKYTeA'],['4 Santa Barbara Cenotes and Bikes with Lunch',4.8,44,5,78,'PRhHDfQ4r9pY'],['Chichen Itza Tour, Izamal, Cenote Ik Kil and Food',4.7,217,5,72,'PRxBZirz5fSP'],['Tour to Uxmal, Kabah and Chocolate Museum',4.7,116,5,74,'PRphVR4POEob'],['Las Coloradas, Río Lagartos and Playa Cancunito',4.7,130,5,108,'PR6qjcORO1q0']]},
+ hol:{
+  ab:[['Bioluminescence Experience in Holbox',4.94,17,6858973,'s'],['Bioluminescence kayak adventure',4.79,140,2477875,'s'],['Kayak through the mangrove jungle',4.76,46,3943656]],
+  bk:[['Whale Shark and Snorkeling Adventure',4.9,41,5,172,'PRQHyQgrLxHF','s'],['Kayak Mangroves Sunrise Experience',4.7,24,5,42,'PRNEwAgKJ3pM'],['Magic Night of Stargazing and Bioluminescence',4.4,17,5,42,'PRUNLZnP3UR6','s'],['3 islands tour (Yalahau, Punta Mosquitos, Isla Pasión)',4.3,9,5,46,'PRrytWcvQfnQ'],['Full Day Tour with Fishing and Snorkeling',4.1,19,5,65,'PRIt5RQ7sptn']]},
+ bac:{
+  ab:[['Paddle & kayak: Sunrise in Bacalar’s pirate channel',5,32,7031618],['Sail away through the Lake of Seven Colors',4.99,325,4400325],['Private 4 hours sailing excursions through Bacalar',4.98,45,4767610],['Pontoon boat tour in the Laguna de 7 Colores',4.94,760,2630684],['Taste women-produced artisanal mezcal',4.94,159,756406]],
+  bk:[['Lagoon & Cenotes Boat Tour with Open Bar and Snacks',9.8,228,10,46,'PRIBMnYuM1LJ'],['Tour of the Bacalar Lagoon (shared)',9.6,87,10,25,'PRUrTlJv7C7z'],['Sailing Tour through the Laguna de los Siete Colores',9.6,77,10,45,'PRtzEKIOJK6F'],['Group Tour on Pontoon with Swimming and Drinks',9.5,107,10,28,'PR4YIDsaCT7d'],['Pontoon Tour: Pirate Channel, Cenotes and Islands',9.5,64,10,32,'PRL8J598vy0K']]},
+ pm:{
+  ab:[['Have a 3 course meal Mexican Culinary Experience',5,48,419580],['Snorkel in coral reef, Tropical Food & Chat',4.96,118,2051951],['Snorkel Coral Reef Dive',4.94,194,2985127],['Explore the Mesoamerican Reef',4.9,587,3110578],['Learn about xolos',5,21,4701301]],
+  bk:[]}
+};
+const expAbUrl=(s,id)=>id?`https://www.airbnb.com/experiences/${id}`:`https://www.airbnb.com/${EXP_AB[s]}/things-to-do`;
+const expBkUrl=(s,pid)=>{const b=EXP_BK[s];return b?`https://www.booking.com/attractions/searchresults/mx/${b[0]}.html?dest_id=${b[1]}&pinned_product=${pid}&selected_currency=USD`:'#';};
+const expBkPage=s=>{const b=EXP_BK[s];return b?`https://www.booking.com/things-to-do/city/mx/${b[0]}.html`:'https://www.booking.com/attractions/city/mx/puerto-morelos.html';};
+function expRow(i,t,url,meta,seas){
+ return`<li class="xr"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span class="xn mono">${i+1}</span><span class="xm"><span class="xt">${esc(t)}</span><span class="xs2">${meta}</span>${seas?'<span class="xb mono">Not in season in December</span>':''}</span><span class="xg mono" aria-hidden="true">↗</span></a></li>`;
+}
+function expHTML(){
+ const s=EXP_STOPS.some(x=>x[0]===S.xs)?S.xs:'val',D=EXP[s];
+ const chips=EXP_STOPS.map(([k,n])=>`<button class="chip" data-act="xs" data-v="${k}" aria-pressed="${k===s}">${esc(n)}</button>`).join('');
+ const rev=n=>n.toLocaleString('en-US');
+ const ab=D.ab.map((x,i)=>expRow(i,x[0],expAbUrl(s,x[3]),`★ ${x[1]} · ${rev(x[2])} reviews`,x[4]==='s')).join('');
+ const bk=D.bk.map((x,i)=>expRow(i,x[0],expBkUrl(s,x[5]),`★ ${x[1]}/${x[3]} · ${rev(x[2])} reviews · from $${x[4]}`,x[6]==='s')).join('');
+ const bkEmpty=`<li class="xe"><p class="hint">No Puerto Morelos listing I could verify on Booking: its page showed Cancún products. Check the page directly.</p></li>`;
+ return`${backBtn()}${heroHTML('xp','Places','<h2 class="edh">Experiences to book</h2>','<p class="edlead">Top-rated on Airbnb Experiences and Booking.com, stop by stop. Tap a row to open the listing.</p>')}
+ <section class="ps"><div class="chips" role="group" aria-label="Stop">${chips}</div></section>
+ <section class="ps"><div class="cb cb-buy"><header><h4>Airbnb Experiences</h4><span class="mono">top ${D.ab.length}</span></header><div class="ovw"><ol class="xl">${ab||'<li class="xe"><p class="hint">Nothing listed.</p></li>'}</ol><div class="btns"><a class="btn ghost sm" href="https://www.airbnb.com/${EXP_AB[s]}/things-to-do" target="_blank" rel="noopener noreferrer">All on Airbnb ↗</a></div></div></div></section>
+ <section class="ps"><div class="cb cb-see"><header><h4>Booking.com</h4><span class="mono">top ${D.bk.length}</span></header><div class="ovw"><ol class="xl">${bk||bkEmpty}</ol><div class="btns"><a class="btn ghost sm" href="${esc(expBkPage(s))}" target="_blank" rel="noopener noreferrer">All on Booking ↗</a></div></div></div></section>
+ <section class="ps"><p class="hint">Snapshot of the public pages, ${EXP_SNAP}. Ratings and prices change; availability for 8–22 Dec is not checked. Airbnb shows no prices there; Booking prices are “from”, USD, per person. Whale sharks (mid-May to mid-Sep) and bioluminescence (summer peak) are marked on Holbox. Airbnb rows use the standard experience URL: check it opens the right tour.</p></section>`;
+}
 /* ===== PHOTOS: fetched live from Wikipedia / Wikimedia Commons (free-licence images), cached on the phone =====
    Nothing is bundled: if the network or Wikipedia has nothing for a spot, no photo strip is shown. */
 const IMGK='yuc-img-6';
@@ -2713,6 +2765,7 @@ function homeHTML(){
  });
  const todo=TODO.map(([k,t,u,n])=>`<label class="td"><input type="checkbox" data-act="todo" data-k="${k}" ${S.todo[k]?'checked':''}><span>${esc(t)}${n?`<br><span class="hint">${esc(n)}</span>`:''}</span>${u?`<a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Link ↗</a>`:'<span></span>'}</label>`).join('');
  return`${heroHTML('pl','8–22 December',`<div class="tripline"><b>${c.total}</b><span>nights</span><b>${c.st.length}</b><span>stops</span><b>≈ ${fmtH(c.hAll)}</b><span>by car and boat</span></div>`,`<div class="btns"><a class="btn ghost" href="${esc(tripDirUrl(c))}" target="_blank" rel="noopener noreferrer">Trip on Google Maps ↗</a></div>`)}
+ <section class="ps"><button class="rleg" data-act="view" data-v="exp"><span class="mono">Book ahead</span><span>Experiences · Airbnb and Booking</span><span class="mono go">→</span></button></section>
  <section class="ps"><div class="places">${out}</div></section>
  <section id="p-todo" class="ps"><details class="tdl" ${S.todoOpen?'open':''}><summary>To book and to check</summary>${todo}<p class="hint">Hotels being updated (Marina is handling them). Car: pick-up on 8 Dec at the airport, return on the 22nd.</p></details></section>`;
 }
@@ -2982,7 +3035,7 @@ const THEMES=[['','Rojo','#C42B2B'],['green','Selva','#1D5A3A'],['black','Noche'
 function headHTML(){
  const tabs=[['ov','Overview'],['plan','Places'],['days','Days'],['map','Map'],['ed','Editorial']];
  return`<header class="top"><div><h1 class="logo" aria-label="Dirty Sanchez"><span class="lt">Dirty Sanchez</span>${HATSVG('somb')}<svg class="mus" viewBox="0 0 200 70"><path d="M100 22c-10-9-24-12-40-9C40 16 26 26 18 38c-5 8-3 17 4 19 4 1 8-1 9-5 2-6 8-9 16-9 17 1 38 4 53-3Z M100 22c10-9 24-12 40-9 20 3 34 13 42 25 5 8 3 17-4 19-4 1-8-1-9-5-2-6-8-9-16-9-17 1-38 4-53-3Z"/><path d="M62 22c14-3 28 0 38 6M138 22c-14-3-28 0-38 6" class="hl2"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:4%;top:-0.2em;width:0.16em;transform:rotate(20deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:24%;top:0.95em;width:0.12em;transform:rotate(-15deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:46%;top:-0.28em;width:0.13em;transform:rotate(10deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:63%;top:1.02em;width:0.18em;transform:rotate(-25deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:80%;top:-0.18em;width:0.14em;transform:rotate(30deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:96%;top:0.7em;width:0.2em;transform:rotate(12deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:88%;top:0.98em;width:0.1em;transform:rotate(0deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:14%;top:1.05em;width:0.1em;transform:rotate(25deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:34%;top:0.62em;width:0.1em;transform:rotate(-8deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:71%;top:0.1em;width:0.09em;transform:rotate(15deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:57%;top:0.8em;width:0.13em;transform:rotate(5deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg></h1></div>
- <div class="btns"><div class="navrow"><nav class="tabs" aria-label="Views">${tabs.map(([k,n])=>`<button data-act="view" data-v="${k}" aria-pressed="${S.view===k||(k==='plan'&&(S.view==='stop'||S.view==='leg'))}">${n}</button>`).join('')}</nav><button class="gear" data-act="view" data-v="bld" aria-label="Edit itinerary and settings" aria-pressed="${S.view==='bld'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></div><div class="swatches" role="group" aria-label="Theme colour">${THEMES.map(([k,n,c])=>`<button class="sw" style="--c:${c}" data-act="theme" data-th="${k}" aria-label="${n}" aria-pressed="${(S.th||'')===k}"></button>`).join('')}</div></div></header>`;
+ <div class="btns"><div class="navrow"><nav class="tabs" aria-label="Views">${tabs.map(([k,n])=>`<button data-act="view" data-v="${k}" aria-pressed="${S.view===k||(k==='plan'&&(S.view==='stop'||S.view==='leg'||S.view==='exp'))}">${n}</button>`).join('')}</nav><button class="gear" data-act="view" data-v="bld" aria-label="Edit itinerary and settings" aria-pressed="${S.view==='bld'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></div><div class="swatches" role="group" aria-label="Theme colour">${THEMES.map(([k,n,c])=>`<button class="sw" style="--c:${c}" data-act="theme" data-th="${k}" aria-label="${n}" aria-pressed="${(S.th||'')===k}"></button>`).join('')}</div></div></header>`;
 }
 function bodyHTML(){
  if(S.view==='ov')return`<div class="body v-one"><section class="plan">${overviewHTML()}</section></div>`;
@@ -2990,6 +3043,7 @@ function bodyHTML(){
  if(S.view==='stop')return`<div class="body v-one"><section class="plan">${stopHTML()}</section></div>`;
  if(S.view==='leg')return`<div class="body v-one"><section class="plan">${legHTML()}</section></div>`;
  if(S.view==='ed')return`<div class="body v-one"><section class="plan">${editorialHTML()}</section></div>`;
+ if(S.view==='exp')return`<div class="body v-one"><section class="plan">${expHTML()}</section></div>`;
  if(S.view==='days')return`<div class="body v-one"><section class="plan">${daysHTML()}</section></div>`;
  if(S.view==='map'){
   const sel=S.sel,det=sel?(sel.t==='p'?detailPoi(POI[sel.id]):detailBase(sel.id)):'';
@@ -3028,7 +3082,7 @@ function render(){
  {const m=document.querySelector('meta[name=theme-color]');const c=(THEMES.find(t=>t[0]===(S.th||''))||THEMES[0])[2];if(m)m.content=c;}
  {const ap2=$('#app'),hd=ap2.querySelector(':scope>header.top');
   if(hd){
-   hd.querySelectorAll('.tabs [data-v]').forEach(b=>{const v=b.dataset.v;b.setAttribute('aria-pressed',String(S.view===v||(v==='plan'&&(S.view==='stop'||S.view==='leg'))));});
+   hd.querySelectorAll('.tabs [data-v]').forEach(b=>{const v=b.dataset.v;b.setAttribute('aria-pressed',String(S.view===v||(v==='plan'&&(S.view==='stop'||S.view==='leg'||S.view==='exp'))));});
    const g=hd.querySelector('.gear');if(g)g.setAttribute('aria-pressed',String(S.view==='bld'));
    hd.querySelectorAll('.sw[data-th]').forEach(b=>b.setAttribute('aria-pressed',String((S.th||'')===b.dataset.th)));
    while(hd.nextSibling)hd.nextSibling.remove();
@@ -3080,6 +3134,7 @@ document.addEventListener('click',e=>{
   case'imgclear':IMGC={};imgSave();S.imgmsg='Cache cleared. Open Places to reload photos.';break;
   case'imgtest':{S.imgmsg='Testing…';const m=document.getElementById('imgmsg');if(m)m.textContent=S.imgmsg;(async()=>{let out=[];if(GKEY()){try{const ph=await googlePhotos('Picheta Mérida Yucatán');out.push('Google OK · '+ph.length+' photos');if(ph[0])await new Promise(res=>{const im=new Image();im.onload=()=>{out.push('image OK '+im.naturalWidth+'px');res();};im.onerror=()=>{out.push('image FAILED');res();};im.src=ph[0].t;});}catch(e){out.push('ERROR '+e.message);}S.imgmsg=out.join(' · ');const m3=document.getElementById('imgmsg');if(m3)m3.textContent=S.imgmsg;return;}try{const r=await fetch(WAPI+'w/api.php?action=query&generator=search&gsrsearch=Casa%20Montejo&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=330&format=json&origin=*');out.push('API '+r.status);const j=await r.json();const p=Object.values(j.query.pages)[0];out.push(p.title);const u=p.thumbnail&&p.thumbnail.source;if(u){await new Promise(res=>{const im=new Image();im.onload=()=>{out.push('image OK '+im.naturalWidth+'px');res();};im.onerror=()=>{out.push('image FAILED');res();};im.src=u;});}else out.push('no thumbnail');}catch(e){out.push('ERROR '+e.message);}S.imgmsg=out.join(' · ');const m2=document.getElementById('imgmsg');if(m2)m2.textContent=S.imgmsg;})();return;}
   case'edv':S.edv=d.v;break;
+  case'xs':S.xs=d.v;break;
   case'edc':S.edc=S.edc===d.v?'':d.v;break;
   case'edt':S.edt=S.edt===d.v?'':d.v;break;
   case'edback':S.ed=null;S.toTop=1;break;
@@ -3199,7 +3254,7 @@ window.addEventListener('resize',()=>{drawMap();});
 /* Il refresh ricarica la pagina corrente, non riparte dalla home */
 (function(){
  try{const n=JSON.parse(sessionStorage.getItem('yuc-nav')||'null');
-  if(n&&['ov','plan','stop','leg','days','map','ed','bld'].includes(n.view)){
+  if(n&&['ov','plan','stop','leg','days','map','ed','exp','bld'].includes(n.view)){
    const okStop=n.view!=='stop'||(n.cur&&STOPS[n.cur]),okLeg=n.view!=='leg'||typeof n.cur==='number';
    if(okStop&&okLeg){S.view=n.view;if(n.ed&&typeof EDITORIAL!=='undefined'&&EDITORIAL.some(x=>x.id===n.ed))S.ed=n.ed;if(n.edv)S.edv=n.edv;S.edc=n.edc||'';S.edt=n.edt||'';if(n.cur!=null)S.cur=n.cur;if(n.sel&&(n.sel.t==='p'?POI[n.sel.id]:BASES[n.sel.id]))S.sel=n.sel;
     if(n.bld&&S.its[n.bld])S.bld=n.bld;if(n.dtab)S.dtab=n.dtab;if(typeof n.cx==='number'&&n.cx){S.cx=n.cx;S.cy=n.cy;S.vbw=n.vbw||0;}}}
