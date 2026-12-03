@@ -3163,12 +3163,12 @@ function todayHTML(){
  const cur=dur?c.st.find(x=>t>=x.from&&t<x.to)||c.st[c.st.length-1]:c.st[0];
  const IC={fx:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',wx:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',nt:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',mp:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',ht:'<path d="M3 18V7M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/>',ca:'<path d="M5 16v-4l2-5h10l2 5v4M3 16h18M7 19v-3M17 19v-3"/>',fl:'<path d="M3 13l18-8-6 16-3-7z"/>',dc:'<path d="M7 3h7l4 4v14H7zM14 3v4h4"/>'};
  const tool=(ic,l,act,extra)=>`<button class="tl" data-act="${act}" ${extra||''}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[ic]}</svg><span>${l}</span></button>`;
- const tools=`<div class="tools">${tool('fx','Cambio','sheet','data-k="fx"')}${tool('wx','Meteo','stop',`data-b="${cur.b}"`)}${tool('nt','Note','sheet','data-k="note"')}${tool('mp','Mappa','view','data-v="map"')}${tool('ht','Hotel','ovgo','data-k="ov-hotel"')}${tool('ca','Auto','ovgo','data-k="ov-auto"')}${tool('fl','Voli','ovgo','data-k="ov-voli"')}${tool('dc','Documenti','view','data-v="ov"')}</div>`;
+ const tools=`<div class="tools">${tool('fx','Cambio','sheet','data-k="fx"')}${tool('wx','Meteo','sheet',`data-k="wx" data-b="${cur.b}"`)}${tool('nt','Note','sheet','data-k="note"')}${tool('mp','Mappa','view','data-v="map"')}${tool('ht','Hotel','ovgo','data-k="ov-hotel"')}${tool('ca','Auto','ovgo','data-k="ov-auto"')}${tool('fl','Voli','ovgo','data-k="ov-voli"')}${tool('dc','Documenti','view','data-v="ov"')}</div>`;
  let title,body;
- const big=(n,l,chips)=>`<div class="bigstat"><b>${n}</b><span>${l}</span></div><div class="chips2">${chips.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
- if(pre){const n=-t;title=big(n,n===1?'giorno alla partenza':'giorni alla partenza',['8 dic · Bologna → Cancún','Atterraggio 15:05']);body='';}
- else if(post){title=big('✓','viaggio concluso',['Note e giorni restano salvati']);body='';}
- else{title=big(t+1,'giorno su '+(c.total+1),[cur.base.n,dwd(t)+' '+dshort(t)]);body='';}
+ const big=(n,l,chips)=>({t:`<div class="bigstat"><b>${n}</b><span>${l}</span></div>`,b:`<div class="chips2">${chips.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`});
+ if(pre){const n=-t;{const o=big(n,n===1?'giorno alla partenza':'giorni alla partenza',['8 dic · Bologna → Cancún','Atterraggio 15:05']);title=o.t;body=o.b;}}
+ else if(post){{const o=big('✓','viaggio concluso',['Note e giorni restano salvati']);title=o.t;body=o.b;}}
+ else{{const o=big(t+1,'giorno su '+(c.total+1),[cur.base.n,dwd(t)+' '+dshort(t)]);title=o.t;body=o.b;}}
  const wxs=post?'':`<section class="ps"><div data-wx="s|${cur.b}|${dur?t:cur.from}|${cur.to===c.total?cur.to:cur.to-1}"></div></section>`;
  let main='';
  if(dur){
@@ -3186,7 +3186,9 @@ function todayHTML(){
 }
 function sheetHTML(){
  if(!S.sheet)return'';
- const inner=S.sheet==='fx'?`<h3 class="ph">Cambio euro ⇄ pesos</h3>${fxHTML()}`:`<h3 class="ph">Note del viaggio</h3><textarea id="tripnote" class="ovt" rows="8" placeholder="Appunti veloci…">${esc(S.trip)}</textarea>`;
+ let inner;
+ if(S.sheet==='wx'){const c=computeIt(S.its.D),st=c.st.find(x=>x.b===S.sheetB)||c.st[0];inner=`<h3 class="ph">Meteo · ${esc(st.base.n)}</h3><div class="ovw" data-wx="f|${st.b}|${st.from}|${st.to===c.total?st.to:st.to-1}"></div><p class="hint"><button class="btn ghost sm" data-act="stop" data-b="${st.b}" type="button">Pagina della tappa →</button></p>`;}
+ else inner=S.sheet==='fx'?`<h3 class="ph">Cambio euro ⇄ pesos</h3>${fxHTML()}`:`<h3 class="ph">Note del viaggio</h3><textarea id="tripnote" class="ovt" rows="8" placeholder="Appunti veloci…">${esc(S.trip)}</textarea>`;
  return`<div class="sheetbg" data-act="sheetx"></div><div class="sheet" role="dialog" aria-label="Strumento"><button class="btn ghost sm sx" data-act="sheetx" type="button">Chiudi ✕</button>${inner}</div>`;
 }
 function headHTML(){
@@ -3286,6 +3288,7 @@ document.addEventListener('click',e=>{
  if(d.base){S.sel={t:'b',id:d.base};render();return;}
  const it=S.its[S.bld],f=S.f;
  if(d.act!=='dreset')S.cfm=false;
+ if(!["sheet","wxd","todo","ddone"].includes(d.act))S.sheet="";
  switch(d.act){
   case'wxd':WXS.sel[d.b]=+d.v;break;
   case'view':S.view=d.v;S.toTop=1;if(d.v==='ed')S.ed=null;break;
@@ -3321,7 +3324,7 @@ document.addEventListener('click',e=>{
   case'sadd':{const q=POI[d.id];if(q)ensDay(+d.d).items.push({t:q.n,p:q.id,done:false});break;}
   case'goday':S.view='days';S.dopen[d.d]=true;S.toDay=d.d;break;
   case'phtog':{const k=d.k,h=t.closest('.phero');PHC[k]=PHC[k]?0:1;try{localStorage.setItem('yuc-phc',JSON.stringify(PHC));}catch(e){}if(h){h.toggleAttribute('data-c',!!PHC[k]);t.setAttribute('aria-expanded',PHC[k]?'false':'true');t.setAttribute('aria-label',(PHC[k]?'Espandi':'Comprimi')+' panel');}return;}
-  case'sheet':S.sheet=d.k;break;
+  case'sheet':S.sheet=d.k;S.sheetB=d.b||'';break;
   case'sheetx':S.sheet='';break;
   case'ovgo':S.view='ov';S.toEl=d.k;break;
   case'dopenall':for(let i=0;i<=14;i++)S.dopen[i]=true;break;
