@@ -1,5 +1,13 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><script>try{var _t=JSON.parse(localStorage.getItem("yuc-mappa-4")||"{}").th;if(_t==="dark")_t="black";if(_t==="light")_t="";if(_t)document.documentElement.dataset.theme=_t}catch(e){}</script><style>:root{--page:#C42B2B}:root[data-theme=green]{--page:#1D5A3A}:root[data-theme=blue]{--page:#14708C}:root[data-theme=black]{--page:#0B0B0B}html{background:var(--page)}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="it"><head><meta charset="utf-8"><script>try{var _t=JSON.parse(localStorage.getItem("yuc-mappa-4")||"{}").th;if(_t==="dark")_t="black";if(_t==="light")_t="";if(_t)document.documentElement.dataset.theme=_t}catch(e){}</script><style>:root{--page:#C42B2B}:root[data-theme=green]{--page:#1D5A3A}:root[data-theme=blue]{--page:#14708C}:root[data-theme=black]{--page:#0B0B0B}html{background:var(--page)}
+.wxs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.wxc{flex:none;min-width:60px;border:1.5px solid var(--edge);border-radius:10px;padding:5px 6px;text-align:center;font-size:12px;line-height:1.3;display:grid;gap:1px}
+.wxc b{font-size:20px;font-weight:400}.wxc.off{opacity:.6;min-width:70px}
+.wxs .chip{flex:none;flex-direction:column;gap:0;align-items:center;border-radius:10px}
+.wxbig{display:flex;gap:12px;align-items:center;margin:6px 0}.wxbig>span{font-size:40px;line-height:1}
+.wxbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.wxb{border:1.5px solid var(--edge);border-radius:10px;padding:6px;display:grid;gap:2px;text-align:center}
+.wxl{margin:0 0 8px;font-size:13px}
+</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Yucatán"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Yucatán, 8–22 dicembre</title>
@@ -2346,6 +2354,71 @@ function imgScan(){
  },true);
 })();
 if(typeof MutationObserver!=='undefined'){let t=0;new MutationObserver(()=>{cancelAnimationFrame(t);t=requestAnimationFrame(imgScan);}).observe(document.documentElement,{childList:true,subtree:true});}
+/* ===== METEO (Open-Meteo, modelli globali; 16 giorni) ===== */
+const WX={d:{},p:{},err:{}},WXS={sel:{}},WXKEY='yuc-wx-1',WXTTL=3*36e5;
+try{const j=JSON.parse(localStorage.getItem(WXKEY)||'{}');if(j&&typeof j==='object')WX.d=j;}catch(_){}
+function wxc(c){
+ if(c===0)return['☀️','Sereno'];if(c===1)return['🌤️','Poco nuvoloso'];if(c===2)return['⛅','Nuvoloso a tratti'];if(c===3)return['☁️','Coperto'];
+ if(c===45||c===48)return['🌫️','Nebbia'];if(c>=51&&c<=57)return['🌦️','Pioviggine'];if(c>=61&&c<=67)return['🌧️','Pioggia'];
+ if(c>=80&&c<=82)return['🌦️','Rovesci'];if(c>=95)return['⛈️','Temporale'];return['🌡️','—'];
+}
+const wxToday=()=>Math.floor((Date.now()-D0)/864e5);
+const wxAvail=d=>{const t=new Date(D0+(d-15)*864e5);return t.getUTCDate()+' '+MO[t.getUTCMonth()];};
+function wxGet(b){
+ const B=BASES[b];if(!B||B.lat==null)return;
+ const c=WX.d[b];if((c&&Date.now()-c.t<WXTTL)||WX.p[b])return;
+ WX.p[b]=1;
+ const u='https://api.open-meteo.com/v1/forecast?latitude='+B.lat+'&longitude='+B.lon+'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,uv_index_max,sunrise,sunset&hourly=temperature_2m,precipitation_probability,weather_code&forecast_days=16&timezone=auto&wind_speed_unit=kmh';
+ fetch(u).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j||!j.daily)throw 0;WX.d[b]={t:Date.now(),daily:j.daily,hourly:j.hourly};delete WX.err[b];try{localStorage.setItem(WXKEY,JSON.stringify(WX.d));}catch(_){}}).catch(()=>{WX.err[b]=1;}).then(()=>{delete WX.p[b];wxFill();});
+}
+function wxDay(b,d){
+ const c=WX.d[b];if(!c)return null;const i=c.daily.time.indexOf(iso(d));if(i<0)return null;const D=c.daily,g=k=>D[k]?D[k][i]:null;
+ return{i,code:g('weather_code'),mx:g('temperature_2m_max'),mn:g('temperature_2m_min'),pp:g('precipitation_probability_max'),ps:g('precipitation_sum'),w:g('wind_speed_10m_max'),wg:g('wind_gusts_10m_max'),uv:g('uv_index_max'),sr:g('sunrise'),ss:g('sunset')};
+}
+const wxT=v=>v==null?'–':Math.round(v)+'°';
+function wxNo(d){return d<wxToday()?'passato':'dal '+wxAvail(d);}
+function wxBands(b,d){
+ const c=WX.d[b];if(!c||!c.hourly)return'';const day=iso(d),H=c.hourly;
+ const at=h=>H.time.indexOf(day+'T'+String(h).padStart(2,'0')+':00');
+ const bd=[['Mattina',6,11,9],['Pomeriggio',12,17,15],['Sera',18,23,20]].map(([n,a,z,m])=>{
+  let t=[],p=[];for(let h=a;h<=z;h++){const k=at(h);if(k<0)continue;t.push(H.temperature_2m[k]);p.push(H.precipitation_probability[k]);}
+  if(!t.length)return'';const km=at(m),cd=km>=0?wxc(H.weather_code[km]):['',''];
+  return`<div class="wxb"><span class="mono">${n}</span><b>${cd[0]} ${Math.round(t.reduce((x,y)=>x+y,0)/t.length)}°</b><span class="hint">pioggia ${Math.max(...p.filter(x=>x!=null),0)}%</span></div>`;}).join('');
+ return bd?`<div class="wxbs">${bd}</div>`:'';
+}
+function wxHTML(spec){
+ const [mode,b,f,t]=spec.split('|'),from=+f,to=+t,B=BASES[b];
+ if(!B)return'';
+ const c=WX.d[b];
+ if(!c)return`<p class="hint">${WX.err[b]?'Meteo non disponibile (sei offline?).':'Carico il meteo…'}</p>`;
+ const days=[];for(let d=from;d<=to;d++)days.push(d);
+ if(mode==='s'){
+  return`<div class="wxscroll wxs" aria-label="Meteo ${esc(B.n)}">${days.map(d=>{const x=wxDay(b,d);
+   return x?`<div class="wxc"><span class="mono">${dwd(d)} ${dshort(d).split(' ')[0]}</span><b>${wxc(x.code)[0]}</b><span>${wxT(x.mx)} / ${wxT(x.mn)}</span><span class="hint">${x.pp!=null?x.pp+'%':''}</span></div>`
+    :`<div class="wxc off"><span class="mono">${dwd(d)} ${dshort(d).split(' ')[0]}</span><b>·</b><span class="hint">${wxNo(d)}</span></div>`;}).join('')}</div>`;
+ }
+ if(mode==='d'){
+  const x=wxDay(b,from);if(!x)return`<p class="hint">Meteo: ${wxNo(from)}</p>`;
+  const cd=wxc(x.code);return`<p class="wxl"><b>${cd[0]} ${cd[1]}</b> · <span class="mono">${wxT(x.mx)} / ${wxT(x.mn)}</span> · pioggia ${x.pp!=null?x.pp+'%':'–'} · vento ${Math.round(x.w||0)} km/h</p>`;
+ }
+ const tdy=wxToday();let sel=WXS.sel[b];if(sel==null||sel<from||sel>to)sel=(tdy>=from&&tdy<=to)?tdy:from;
+ const chips=days.map(d=>{const x=wxDay(b,d);return`<button class="chip" data-act="wxd" data-b="${b}" data-v="${d}" aria-pressed="${d===sel}"><span class="mono">${dwd(d)} ${dshort(d).split(' ')[0]}</span><span>${x?wxc(x.code)[0]+' '+wxT(x.mx):'·'}</span></button>`;}).join('');
+ const x=wxDay(b,sel);
+ let det;
+ if(!x)det=`<p class="hint">Per questo giorno la previsione non c’è ancora: sarà disponibile ${wxNo(sel)==='passato'?'—':wxNo(sel)} (le previsioni coprono 16 giorni).</p>`;
+ else{const cd=wxc(x.code),hm=s=>s?String(s).slice(11,16):'–';
+  det=`<div class="wxd"><div class="wxbig"><span>${cd[0]}</span><div><b>${cd[1]}</b><br><span class="mono">${dwd(sel)} ${dshort(sel)} · max ${wxT(x.mx)} · min ${wxT(x.mn)}</span></div></div>
+  <dl class="pk"><dt>Pioggia</dt><dd>${x.pp!=null?x.pp+'% di probabilità':'–'}${x.ps!=null?' · '+x.ps+' mm':''}</dd><dt>Vento</dt><dd>fino a ${Math.round(x.w||0)} km/h${x.wg?', raffiche '+Math.round(x.wg):''}</dd><dt>UV</dt><dd>${x.uv!=null?Math.round(x.uv*10)/10:'–'}</dd><dt>Sole</dt><dd>${hm(x.sr)} – ${hm(x.ss)}</dd></dl>${wxBands(b,sel)}
+  ${sel-tdy>7?'<p class="hint">Oltre i 7 giorni la previsione è solo indicativa: rivedila man mano che ti avvicini.</p>':''}</div>`;}
+ const ago=Math.max(0,Math.round((Date.now()-c.t)/6e4)),stale=ago>180;
+ return`<div class="wxscroll wxs">${chips}</div>${det}<p class="hint">Dati Open-Meteo (modelli globali, CC BY 4.0), orari locali. ${stale?'Salvati '+Math.round(ago/60)+' h fa (offline?). ':''}<a href="${esc('https://www.google.com/search?q='+encodeURIComponent('3bmeteo '+B.n+' Messico'))}" target="_blank" rel="noopener noreferrer">Confronta su 3BMeteo ↗</a></p>`;
+}
+function wxFill(){document.querySelectorAll('[data-wx]').forEach(el=>{try{el.innerHTML=wxHTML(el.dataset.wx);}catch(_){el.innerHTML='';}});}
+function wxAfter(){
+ if(!['plan','stop','days'].includes(S.view))return;
+ try{const c=computeIt(S.its.D);(S.view==='stop'?[S.cur]:c.st.map(x=>x.b)).forEach(wxGet);}catch(_){}
+ wxFill();
+}
 /* ===== UTIL ===== */
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2760,7 +2833,7 @@ function homeHTML(){
   const cached=IMGC[imgKey(hk)],bg=cached&&cached.ph&&cached.ph[0]?`background-image:url('${esc(cached.ph[0].m)}')`:'';
   const hls=(GTOP[st.b]||[]).filter(x=>['culture','nature','chill'].includes(x[0])).slice(0,5).map(x=>`<span class="chipc">${esc(x[1])}</span>`).join('');
   out+=`<article class="pc" style="--bc:${BCOL[st.b]}"><button class="hero-img ${bg?'on':'pend'}" data-act="stop" data-b="${st.b}" data-gk="${imgKey(hk)}" data-spec="${esc(JSON.stringify(hero))}" style="${bg}" aria-label="Apri ${esc(st.base.n)}"><span class="rn2">${i+1}</span><span class="hi"><span class="hn">${esc(st.base.n)}</span><span class="hm">${dshort(st.from)}–${dshort(st.to)} · ${st.n} notti</span></span></button>
-  <div class="pcb"><p>${esc(P.desc)}</p>${(S.ov.hot[st.b]||{}).name?`<p class="hint">Alloggio: <b>${esc(S.ov.hot[st.b].name)}</b></p>`:''}${hls?`<div class="chips">${hls}</div>`:''}${galHTML({key:gk,name:st.base.n,parts})}<button class="btn sm go2" data-act="stop" data-b="${st.b}">Cosa fare, mangiare e comprare →</button></div></article>`;
+  <div class="pcb"><p>${esc(P.desc)}</p><div data-wx="s|${st.b}|${st.from}|${st.to===c.total?st.to:st.to-1}"></div>${(S.ov.hot[st.b]||{}).name?`<p class="hint">Alloggio: <b>${esc(S.ov.hot[st.b].name)}</b></p>`:''}${hls?`<div class="chips">${hls}</div>`:''}${galHTML({key:gk,name:st.base.n,parts})}<button class="btn sm go2" data-act="stop" data-b="${st.b}">Cosa fare, mangiare e comprare →</button></div></article>`;
   out+=legBtn(i+1);
  });
  const todo=TODO.map(([k,t,u,n])=>`<label class="td"><input type="checkbox" data-act="todo" data-k="${k}" ${S.todo[k]?'checked':''}><span>${esc(t)}${n?`<br><span class="hint">${esc(n)}</span>`:''}</span>${u?`<a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Link ↗</a>`:'<span></span>'}</label>`).join('');
@@ -2778,6 +2851,7 @@ function stopHTML(){
  const blocks=CATS.filter(([k])=>D[k]&&D[k].length).map(([k,n,sub])=>`<section class="cb cb-${k}" id="c-${k}"><header><h4>${n}</h4><span class="mono">${sub}</span></header><ul>${D[k].map((x,i)=>itemHTML(x,'s',st.b+'|'+k+'|'+i,day,place)).join('')}</ul></section>`).join('');
  const care=D.care&&D.care.length?`<section class="cb cb-care"><header><h4>Attenzione</h4></header><ul>${D.care.map(x=>`<li class="ci"><p>${esc(x[0])}</p><div class="cia">${qBd(x[2])}${x[3]?`<a href="${esc(x[3])}" target="_blank" rel="noopener noreferrer">fonte ↗</a>`:''}</div></li>`).join('')}</ul></section>`:'';
  return`${backBtn()}<div class="sthead" style="--bc:${BCOL[st.b]}"><span class="mono">tappa ${st.i+1} · ${dshort(st.from)}–${dshort(st.to)} · ${st.n} notti</span><h2>${esc(place)}</h2><p>${esc(st.base.vibe)}</p></div>
+ <section class="ps"><div class="cb cb-see"><header><h4>Meteo</h4><span class="mono">16 giorni</span></header><div class="ovw" data-wx="f|${st.b}|${st.from}|${st.to===c.total?st.to:st.to-1}"></div></div></section>
  <div class="addbar"><label for="addday">Aggiungi al giorno</label><select id="addday">${dayOpts(st.from,st.to,c,day)}</select><button class="btn ghost sm" data-act="stmap" data-b="${st.b}">Sulla mappa</button></div>
  <nav class="jump">${chips}</nav><div class="cgrid">${blocks}${care}</div>
  <section class="ps"><h3 class="ph">Alloggio</h3>${stayHTML(st.b)}<div class="btns">${hotelLinks(st.b,st.from,st.to).map(([t,u])=>`<a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t} ↗</a>`).join('')}</div><p class="hint">Se ne occupa Marina: queste sono solo ricerche con le date.</p></section>
@@ -2983,7 +3057,7 @@ function dayHTML(d,c){
  let tips='';
  if(first&&BASETIPS[st.b]){const T=BASETIPS[st.b];tips=`<details class="tipd"><summary>Consigli per ${esc(st.base.n)}</summary><div class="tipbox"><div><h4>Do</h4>${tipList(T.do,'✔')}</div><div><h4>Da evitare</h4>${tipList(T.dont,'✖')}</div>${T.know.length?`<div><h4>Da sapere</h4>${tipList(T.know,'ℹ')}</div>`:''}</div><div class="btns" style="margin-top:8px">${hotelLinks(st.b,st.from,st.to).map(([t,u])=>`<a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t} ↗</a>`).join('')}</div></details>`;}
  return`<details class="day" data-d="${d}" ${S.dopen[d]?'open':''}><summary><span class="dn1"><b>${dshort(d).split(' ')[0]}</b><span class="mono">${dwd(d)}</span></span><span class="dw"><b>${esc(where)}</b><span class="mono hint">${n?`${done}/${n} fatto`:'Da decidere'}</span></span>${first&&d>0?'<span class="dtag">trasferimento</span>':''}${d===0?'<span class="dtag">arrivo</span>':''}${last?'<span class="dtag">volo 16:55</span>':''}${ev.length?`<span class="dtag ev">${esc(ev[0])}?</span>`:''}</summary>
- <div class="dbody">${stayHTML(dayBase(d,c))}${tr}${planHTML(d)}<div class="dcol"><div class="dprog"><h4>Il tuo piano</h4>${items||'<p class="hint">Ancora niente. Scegli dai suggerimenti o scrivi la tua.</p>'}<div class="addrow"><input class="dnew" type="text" data-d="${d}" placeholder="Scrivi un’attività…" maxlength="160" aria-label="Nuova attività"><button class="btn" data-act="dnew" data-d="${d}">Aggiungi</button></div>
+ <div class="dbody"><div data-wx="d|${dayBase(d,c)}|${d}|${d}"></div>${stayHTML(dayBase(d,c))}${tr}${planHTML(d)}<div class="dcol"><div class="dprog"><h4>Il tuo piano</h4>${items||'<p class="hint">Ancora niente. Scegli dai suggerimenti o scrivi la tua.</p>'}<div class="addrow"><input class="dnew" type="text" data-d="${d}" placeholder="Scrivi un’attività…" maxlength="160" aria-label="Nuova attività"><button class="btn" data-act="dnew" data-d="${d}">Aggiungi</button></div>
  <h4 style="margin-top:16px">Note</h4><textarea class="dnote" data-d="${d}" rows="3" placeholder="Prenotazioni, orari, idee…">${esc(dd.note||'')}</textarea></div>
  <div class="dsug">${ideasHTML(d,c,dd,dayBase(d,c))}</div></div>${tips}</div></details>`;
 }
@@ -3093,6 +3167,8 @@ function render(){
  if(ap)ap.style.minHeight='';
  const host=$('#mapsvg');if(host){bindMap(host);drawMap();}
  {const tb=document.querySelector('.top .tabs'),on=tb&&tb.querySelector('[aria-pressed=true]');if(on){const L=Math.max(0,on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2);if(Math.abs(tb.scrollLeft-L)>2)tb.scrollTo({left:L,behavior:'smooth'});}}
+
+ wxAfter();
  save();
 }
 function updateCenter(){
@@ -3124,6 +3200,7 @@ document.addEventListener('click',e=>{
  const it=S.its[S.bld],f=S.f;
  if(d.act!=='dreset')S.cfm=false;
  switch(d.act){
+  case'wxd':WXS.sel[d.b]=+d.v;break;
   case'view':S.view=d.v;S.toTop=1;if(d.v==='ed')S.ed=null;break;
   case'edopen':{const e=EDITORIAL.find(x=>x.id===d.e);if(e){S.ed=e.id;S.edDay=e.day;S.view='ed';S.toTop=1;}break;}
   case'gkeysave':{const v=(document.getElementById('gkey')||{}).value.trim();if(v){try{localStorage.setItem('yuc-gkey',v);}catch(_){}IMGC={};imgSave();S.imgmsg='Chiave salvata, cache svuotata. Tocca Prova le foto.';}break;}
