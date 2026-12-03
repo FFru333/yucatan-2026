@@ -23,6 +23,39 @@
 .dstrip button{flex:none;min-width:46px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;background:var(--panel);color:var(--ink);border:2px solid var(--edge);border-radius:8px;font:700 14px/1.1 Anton,sans-serif}
 .dstrip button span{font:600 9px/1 var(--mono,monospace);text-transform:uppercase;opacity:.75;margin-top:2px}
 @media (max-width:1100px){.body.v-map .mapbox{height:calc(100svh - 190px);min-height:420px}.body.v-map .stage{gap:6px}}
+
+/* ===== DS v2: scala 8pt, gutter 16, raggio 14, tipo: display 72 / titolo 22 / corpo 15 / caption 11 ===== */
+.rleg{display:grid!important;grid-template-columns:minmax(52px,auto) minmax(0,1fr) auto;align-items:center;gap:16px;width:100%!important;min-height:52px;margin:0!important;padding:10px 16px!important;background:var(--panel);border:2px solid var(--edge)!important;border-radius:var(--r)!important;box-shadow:3px 3px 0 var(--hs);color:var(--ink);text-align:left}
+.rleg .mono{font:600 11px var(--fm);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+.rleg .go{justify-self:end;color:var(--red)}
+.rleg+.rleg{margin-top:12px!important}
+.places>.rleg{background:var(--gold);color:#111;width:calc(100% - 48px)!important;margin:-2px auto!important;border-radius:0 0 var(--r) var(--r)!important;box-shadow:none;min-height:44px}
+.places>.rleg .mono{color:#111}
+.tools{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;margin:0!important}
+.tl{aspect-ratio:1/1;min-height:0!important;align-items:flex-start!important;justify-content:space-between!important;padding:10px!important;border-radius:var(--r)!important;text-align:left;font:600 9.5px/1.1 var(--fm)!important;letter-spacing:0!important;overflow:hidden}
+.tl svg{display:block}
+.bigstat{display:flex;align-items:flex-end;gap:14px;margin:4px 0 12px}
+.bigstat b{font:400 88px/.82 var(--fd);letter-spacing:-.01em}
+.bigstat span{font:600 11px/1.2 var(--fm);text-transform:uppercase;letter-spacing:.08em;padding-bottom:6px;max-width:9em}
+.chips2{display:flex;flex-wrap:wrap;gap:8px}
+.chips2 span{font:500 11px var(--fm);padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:var(--band-ink)}
+@media (max-width:600px){
+ #app{padding:calc(12px + env(safe-area-inset-top)) 16px 40px!important;gap:24px!important}
+ .plan{gap:24px!important;padding:0 0 32px!important}
+ .body{gap:24px!important}
+ .ph{font-size:20px!important;margin-bottom:12px!important}
+ .top h1.logo{font-size:clamp(26px,8.4vw,44px)!important;margin:.55em 0 .5em .1em!important}
+ .top{padding:14px 16px 16px!important;gap:12px!important}
+ .top .gear{position:absolute;top:12px;right:12px;width:36px;height:36px}
+ .top>.btns{gap:10px!important}
+ .navrow{flex:1 1 100%}
+ .top .navrow .tabs{overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;display:grid!important;grid-template-columns:repeat(5,1fr)}
+ .top .navrow .tabs button{padding:10px 0!important;font-size:10px!important;letter-spacing:.02em!important;text-align:center}
+ .swatches{gap:12px}.sw{width:22px;height:22px}
+ .phero{padding:20px!important}
+ .eyebrow2{margin-bottom:4px}
+ .sthead,.dstrip{margin:0}
+}
 </style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Yucatán"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2687,7 +2720,7 @@ function centerHTML(){
   return`<button class="lr ${sel?'sel':''}" data-act="sel" data-id="${p.id}">${dotF(p.fam)}<span class="n">${esc(p.n)}<span class="z">${esc(p.zone)}</span></span><span class="tags">${p.tags.slice(0,3).map(t=>`<span class="tg ${f.tags.includes(t)?'hit':''}">${esc(t)}</span>`).join('')}</span><span class="mono hint">${esc(right)}</span><span>${S.wish.includes(p.id)?'★':''}</span></button>`;
  }).join('');
  
- return`<div class="mapbox panel ${S.meas.on?'meas':''}" id="mapbox"><div id="mapsvg"></div><div class="count mono">${ok.length} of ${POIS.length} luoghi</div>${mapTools()}
+ return`<div class="mapbox panel ${S.meas.on?'meas':''}" id="mapbox"><div id="mapsvg"></div><div class="count mono">${ok.length} su ${POIS.length} luoghi</div>${mapTools()}
   <div class="zoom"><button data-act="zin" aria-label="Zoom in">+</button><button data-act="zout" aria-label="Zoom out">−</button><button data-act="zreset" aria-label="Full view">⌂</button></div></div>
   <div class="legend"><span class="hint">Go to:</span>${[['mer','Mérida'],['val','Valladolid'],['hol','Holbox'],['pm','Costa nord'],['ism','Isla Mujeres']].map(([b,n])=>`<button class="chip" data-act="goto" data-b="${b}" style="padding:1px 9px">${n}</button>`).join('')}<button class="chip" data-act="zreset" style="padding:1px 9px">Vista itinerario</button><button class="chip" data-act="zall" style="padding:1px 9px">Tutta la penisola</button></div>${legendHTML()}
   <div class="list panel" id="list"><h3>Luoghi (${ok.length})</h3>${lr||'<p class="empty">Nessun luogo corrisponde a questi filtri. Allarga il raggio o togli un tag.</p>'}</div>`;
@@ -3128,12 +3161,14 @@ function todayIdx(){const n=new Date();return Math.round((Date.UTC(n.getFullYear
 function todayHTML(){
  const c=computeIt(S.its.D),t=todayIdx(),pre=t<0,post=t>c.total,dur=!pre&&!post;
  const cur=dur?c.st.find(x=>t>=x.from&&t<x.to)||c.st[c.st.length-1]:c.st[0];
- const tool=(ic,l,act,extra)=>`<button class="tl" data-act="${act}" ${extra||''}><span class="tli" aria-hidden="true">${ic}</span><span>${l}</span></button>`;
- const tools=`<div class="tools">${tool('€⇄','Cambio','sheet','data-k="fx"')}${tool('☀','Meteo','stop',`data-b="${cur.b}"`)}${tool('✎','Note','sheet','data-k="note"')}${tool('⌖','Mappa','view','data-v="map"')}${tool('⌂','Hotel','ovgo','data-k="ov-hotel"')}${tool('🚗','Auto','ovgo','data-k="ov-auto"')}${tool('✈','Voli','ovgo','data-k="ov-voli"')}${tool('▤','Documenti','view','data-v="ov"')}</div>`;
+ const IC={fx:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',wx:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',nt:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',mp:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',ht:'<path d="M3 18V7M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/>',ca:'<path d="M5 16v-4l2-5h10l2 5v4M3 16h18M7 19v-3M17 19v-3"/>',fl:'<path d="M3 13l18-8-6 16-3-7z"/>',dc:'<path d="M7 3h7l4 4v14H7zM14 3v4h4"/>'};
+ const tool=(ic,l,act,extra)=>`<button class="tl" data-act="${act}" ${extra||''}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[ic]}</svg><span>${l}</span></button>`;
+ const tools=`<div class="tools">${tool('fx','Cambio','sheet','data-k="fx"')}${tool('wx','Meteo','stop',`data-b="${cur.b}"`)}${tool('nt','Note','sheet','data-k="note"')}${tool('mp','Mappa','view','data-v="map"')}${tool('ht','Hotel','ovgo','data-k="ov-hotel"')}${tool('ca','Auto','ovgo','data-k="ov-auto"')}${tool('fl','Voli','ovgo','data-k="ov-voli"')}${tool('dc','Documenti','view','data-v="ov"')}</div>`;
  let title,body;
- if(pre){const n=-t;title=`<div class="tripline"><b>${n}</b><span>${n===1?'giorno':'giorni'} alla partenza</span></div>`;body=`<p class="edlead">Si parte l’8 dicembre da Bologna, atterraggio a Cancún alle 15:05. Qui sotto trovi cosa fare prima di partire.</p>`;}
- else if(post){title='<h2 class="edh">Buon rientro</h2>';body='<p class="edlead">Il viaggio è finito. Le note e i giorni restano salvati qui.</p>';}
- else{title=`<div class="tripline"><b>${t+1}</b><span>giorno su ${c.total+1}</span><b>${esc(cur.base.n)}</b></div>`;body=`<p class="edlead">${dwd(t)} ${dshort(t)}. Il piano di oggi è qui sotto.</p>`;}
+ const big=(n,l,chips)=>`<div class="bigstat"><b>${n}</b><span>${l}</span></div><div class="chips2">${chips.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
+ if(pre){const n=-t;title=big(n,n===1?'giorno alla partenza':'giorni alla partenza',['8 dic · Bologna → Cancún','Atterraggio 15:05']);body='';}
+ else if(post){title=big('✓','viaggio concluso',['Note e giorni restano salvati']);body='';}
+ else{title=big(t+1,'giorno su '+(c.total+1),[cur.base.n,dwd(t)+' '+dshort(t)]);body='';}
  const wxs=post?'':`<section class="ps"><div data-wx="s|${cur.b}|${dur?t:cur.from}|${cur.to===c.total?cur.to:cur.to-1}"></div></section>`;
  let main='';
  if(dur){
@@ -3157,7 +3192,7 @@ function sheetHTML(){
 function headHTML(){
  const tabs=[['today','Oggi'],['plan','Viaggio'],['days','Giorni'],['map','Mappa'],['ov','Documenti']];
  return`<header class="top"><div><h1 class="logo" aria-label="Dirty Sanchez"><span class="lt">Dirty Sanchez</span>${HATSVG('somb')}<svg class="mus" viewBox="0 0 200 70"><path d="M100 22c-10-9-24-12-40-9C40 16 26 26 18 38c-5 8-3 17 4 19 4 1 8-1 9-5 2-6 8-9 16-9 17 1 38 4 53-3Z M100 22c10-9 24-12 40-9 20 3 34 13 42 25 5 8 3 17-4 19-4 1-8-1-9-5-2-6-8-9-16-9-17 1-38 4-53-3Z"/><path d="M62 22c14-3 28 0 38 6M138 22c-14-3-28 0-38 6" class="hl2"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:4%;top:-0.2em;width:0.16em;transform:rotate(20deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:24%;top:0.95em;width:0.12em;transform:rotate(-15deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:46%;top:-0.28em;width:0.13em;transform:rotate(10deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:63%;top:1.02em;width:0.18em;transform:rotate(-25deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:80%;top:-0.18em;width:0.14em;transform:rotate(30deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:96%;top:0.7em;width:0.2em;transform:rotate(12deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:88%;top:0.98em;width:0.1em;transform:rotate(0deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:14%;top:1.05em;width:0.1em;transform:rotate(25deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:34%;top:0.62em;width:0.1em;transform:rotate(-8deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:71%;top:0.1em;width:0.09em;transform:rotate(15deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg><svg class="drop" viewBox="0 0 10 16" style="left:57%;top:0.8em;width:0.13em;transform:rotate(5deg)"><path d="M5 0C5 0 10 8 10 11a5 5 0 0 1-10 0C0 8 5 0 5 0Z"/><ellipse cx="3.3" cy="10" rx="1.1" ry="1.8" class="hl"/></svg></h1></div>
- <div class="btns"><div class="navrow"><nav class="tabs" aria-label="Views">${tabs.map(([k,n])=>`<button data-act="view" data-v="${k}" aria-pressed="${tabOn(k)}">${n}</button>`).join('')}</nav><button class="gear" data-act="view" data-v="bld" aria-label="Modifica itinerario e impostazioni" aria-pressed="${S.view==='bld'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></div><div class="swatches" role="group" aria-label="Theme colour">${THEMES.map(([k,n,c])=>`<button class="sw" style="--c:${c}" data-act="theme" data-th="${k}" aria-label="${n}" aria-pressed="${(S.th||'')===k}"></button>`).join('')}</div></div></header>`;
+ <div class="btns"><div class="navrow"><nav class="tabs" aria-label="Sezioni">${tabs.map(([k,n])=>`<button data-act="view" data-v="${k}" aria-pressed="${tabOn(k)}">${n}</button>`).join('')}</nav><button class="gear" data-act="view" data-v="bld" aria-label="Modifica itinerario e impostazioni" aria-pressed="${S.view==='bld'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></div><div class="swatches" role="group" aria-label="Theme colour">${THEMES.map(([k,n,c])=>`<button class="sw" style="--c:${c}" data-act="theme" data-th="${k}" aria-label="${n}" aria-pressed="${(S.th||'')===k}"></button>`).join('')}</div></div></header>`;
 }
 function bodyHTML(){
  return bodyInner()+sheetHTML();
